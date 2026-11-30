@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="GRID Waffle House, Lahore. Scroll and watch your dessert build itself.">
+<title>GRID Waffle House</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap">
+<style>
+/* Layout: one fixed dessert travels across full-bleed colour bands while copy holds the opposite column; each band adds one layer. */
+:root{
+  --cream:#F2ECE2; --cream-2:#E7DDCD; --ink:#1A1512; --night:#15110E; --cocoa:#4B2A19;
+  --brick:#D2552E; --muted:#6B5F55; --muted-dark:#B5A897; --line:rgba(26,21,18,.16); --line-dark:rgba(242,236,226,.18);
+  --display:"Gloock","Bodoni 72",Didot,Georgia,serif;
+  --body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --dw:min(46vw,70vh,640px);
+  --gut-l:max(16px,env(safe-area-inset-left,0px));
+  --gut-r:max(16px,env(safe-area-inset-right,0px));
+  color-scheme:light;
+}
+@media (max-width:760px){ :root{ --dw:min(90vw,48vh); --dw:min(90vw,48svh); } }
+*{box-sizing:border-box}
+html{scroll-behavior:auto}
+html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}
+body{background:var(--cream);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--cream)}
+a{color:inherit}
+.wrap{max-width:1360px;margin:0 auto;padding-left:calc(var(--gut-l) + 2vw);padding-right:calc(var(--gut-r) + 2vw)}
+@media (max-width:760px){.wrap{padding-left:calc(var(--gut-l) + 6px);padding-right:calc(var(--gut-r) + 6px)}}
+
+/* ---------- nav ---------- */
+.nav{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:50;background:color-mix(in srgb,var(--cream) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:28px;height:64px}
+.logo{font-family:var(--display);font-size:28px;letter-spacing:.02em;text-decoration:none;line-height:1}
+.links{display:flex;gap:26px;font-size:14px}
+.links a{text-decoration:none;position:relative}
+.links a::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .35s ease}
+.links a:hover::after{transform:scaleX(1)}
+.nav .right{margin-left:auto;display:flex;align-items:center;gap:18px;font-size:14px}
+.pill{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:var(--cream);border:0;border-radius:999px;padding:9px 18px;font:500 14px var(--body);text-decoration:none;cursor:pointer;transition:transform .25s ease,background .25s ease}
+.pill:hover{transform:translateY(-2px);background:var(--cocoa)}
+.pill.light{background:var(--cream);color:var(--ink)}
+.pill.light:hover{background:#fff}
+.pill.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 1px currentColor}
+.pill.big{padding:14px 26px;font-size:15px}
+.iconbtn{background:none;border:0;padding:6px;cursor:pointer;color:inherit;display:grid;place-items:center}
+:focus-visible{outline:2px solid var(--brick);outline-offset:3px;border-radius:6px}
+@media (max-width:760px){.links,.nav .login{display:none}}
+
+/* ---------- the travelling dessert ---------- */
+.d-exit{position:fixed;inset:0;z-index:5;pointer-events:none}
+.d-move{position:absolute;left:0;top:0;width:var(--dw);aspect-ratio:1;will-change:transform}
+.d-float{width:100%;height:100%}
+#dessert{position:relative;width:100%;height:100%}
+.ly{position:absolute;height:auto;display:block;will-change:transform;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.stream-clip{position:absolute;overflow:hidden}
+#L-stream{display:block;width:100%;height:100%;will-change:transform}
+.splash{position:absolute;right:-4vw;bottom:-6%;width:min(40vw,560px);height:auto;z-index:0;pointer-events:none}
+
+/* ---------- layer rail ---------- */
+.rail{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);z-index:40;display:flex;flex-direction:column;gap:14px;color:var(--ink);transition:color .4s ease}
+body.dark-zone .rail{color:var(--cream)}
+.rail li{list-style:none;display:flex;align-items:center;justify-content:flex-end;gap:10px;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.rail ul{margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.rail .lbl{opacity:0;transform:translateX(6px);transition:all .35s ease}
+.rail .dot{width:7px;height:7px;border-radius:50%;box-shadow:inset 0 0 0 1px currentColor;transition:all .35s ease}
+.rail li.on .dot{background:currentColor;transform:scale(1.35)}
+.rail li.cur .lbl{opacity:1;transform:none}
+.rail .count{font-size:11px;letter-spacing:.12em;text-align:right;opacity:.7;font-variant-numeric:tabular-nums}
+@media (max-width:760px){.rail{right:calc(8px + env(safe-area-inset-right,0px))}.rail .lbl,.rail .count{display:none}}
+
+/* ---------- bands ---------- */
+.band{position:relative;min-height:110vh;min-height:110svh;display:flex;align-items:center;overflow:hidden}
+.band > .wrap{width:100%;position:relative;z-index:6}
+.night{background:var(--night);color:var(--cream)}
+.cream{background:var(--cream)}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:500}
+.eyebrow::before{content:"";width:28px;height:1px;background:currentColor}
+h1,h2{font-family:var(--display);font-weight:400;text-transform:uppercase;line-height:.92;letter-spacing:-.01em;margin:18px 0 22px;text-wrap:balance}
+h1{font-size:clamp(54px,7.2vw,112px)}
+h2{font-size:clamp(46px,7vw,108px)}
+.ln{display:block;overflow:hidden;padding-bottom:.04em}
+.ln > span{display:block;will-change:transform}
+.copy{max-width:min(40ch,42vw)}
+.copy p{font-size:17px;color:var(--muted);margin:0 0 28px}
+.night .copy p{color:var(--muted-dark)}
+.actions{display:flex;gap:12px;flex-wrap:wrap}
+.facts{display:flex;gap:36px;margin-top:40px;padding-top:22px;border-top:1px solid var(--line)}
+.night .facts{border-color:var(--line-dark)}
+.facts b{display:block;font-family:var(--display);font-weight:400;font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+.facts span{font-size:12px;letter-spacing:.1em;text-transform:uppercase;opacity:.7}
+
+/* hero */
+#hero{min-height:100vh;min-height:100svh;padding-top:64px}
+#hero .tag{font-family:var(--display);font-size:20px;font-style:normal;margin:0}
+.ring{position:absolute;left:70%;top:54%;width:calc(var(--dw) * 1.12);aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;z-index:1}
+.ring svg{width:100%;height:100%;overflow:visible}
+.ring .spin{transform-origin:50% 50%;animation:spin 28s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.scroll-cue{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:6;font-size:11px;letter-spacing:.18em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--muted)}
+.scroll-cue i{width:1px;height:38px;background:var(--line);position:relative;overflow:hidden}
+.scroll-cue i::after{content:"";position:absolute;left:0;top:-40%;width:1px;height:40%;background:var(--ink);animation:cue 1.8s ease-in-out infinite}
+@keyframes cue{to{top:100%}}
+
+/* bright */
+.blob{position:absolute;right:-8vw;top:8%;width:min(64vw,900px);height:auto;z-index:0}
+#bright .stamp{position:absolute;left:calc(var(--gut-l) + 2vw);bottom:6%;font-family:var(--display);font-size:clamp(120px,22vw,340px);line-height:.8;color:var(--cream-2);z-index:0;user-select:none}
+
+/* pour */
+#pour::before{content:"";position:absolute;left:0;right:0;top:0;height:24%;background:var(--cocoa);z-index:0}
+#pour .drip-edge{position:absolute;left:0;right:0;top:24%;height:40px;z-index:0;width:100%}
+
+/* crunch */
+#crunch{align-items:flex-end;padding-bottom:7svh}
+#crunch .centre{text-align:center;display:flex;flex-direction:column;align-items:center}
+#crunch .rule{display:flex;align-items:center;gap:24px;width:100%;justify-content:center}
+#crunch .rule::before,#crunch .rule::after{content:"";height:1px;width:min(18vw,220px);background:var(--line-dark)}
+#crunch h2{margin:0}
+#crunch p{color:var(--muted-dark);max-width:44ch;margin:14px auto 0}
+
+/* indulge */
+#indulge{padding-block:16vh 12vh;position:relative;z-index:6;background:var(--cream)}
+.split{display:grid;grid-template-columns:1.1fr .9fr;gap:6vw;align-items:start}
+.split > *{min-width:0}
+.receipt{border-top:1px solid var(--ink);padding-top:22px}
+.receipt h3{font-family:var(--display);font-weight:400;font-size:34px;margin:0 0 8px}
+.receipt > p{color:var(--muted);margin:0 0 22px}
+.receipt ol{list-style:none;margin:0 0 6px;padding:0}
+.receipt li{display:flex;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line);font-variant-numeric:tabular-nums}
+.receipt li em{font-style:normal;font-size:12px;letter-spacing:.12em;color:var(--muted);width:2.2em}
+.receipt li span{flex:1}
+.receipt .total{display:flex;justify-content:space-between;align-items:baseline;padding:18px 0 26px;font-variant-numeric:tabular-nums}
+.receipt .total b{font-family:var(--display);font-weight:400;font-size:40px}
+
+/* marquee */
+.marquee{background:var(--ink);color:var(--cream);overflow:hidden;padding-block:22px;position:relative;z-index:6}
+.marquee .track{display:flex;white-space:nowrap;font-family:var(--display);font-size:clamp(34px,5vw,64px);text-transform:uppercase;will-change:transform}
+.marquee .track span{padding-right:.6em}
+.marquee .track span i{font-style:normal;color:var(--brick)}
+
+/* menu */
+#menu{padding-block:14vh;position:relative;z-index:6;background:var(--cream)}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:46px}
+.head h2{margin:12px 0 0}
+.head p{max-width:36ch;color:var(--muted);margin:0}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.card{background:var(--cream-2);border-radius:18px;padding:22px 22px 26px;display:flex;flex-direction:column;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.card:hover{transform:translateY(-8px)}
+.card .pic{aspect-ratio:1.15;display:grid;place-items:center;border-radius:12px;margin-bottom:18px;overflow:hidden}
+.card:nth-child(1) .pic{background:#E9C88E}
+.card:nth-child(2) .pic{background:var(--ink)}
+.card:nth-child(3) .pic{background:#C9D3B8}
+.card .pic img{width:96%;height:auto;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.card:hover .pic img{transform:rotate(-6deg) scale(1.07)}
+.card h3{font-family:var(--display);font-weight:400;font-size:28px;margin:0 0 6px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.card h3 small{font-family:var(--body);font-size:15px;font-weight:500;font-variant-numeric:tabular-nums}
+.card p{color:var(--muted);margin:0;font-size:15px}
+
+/* craft */
+#craft{background:var(--night);color:var(--cream);padding-block:14vh;position:relative;z-index:6}
+#craft .head p{color:var(--muted-dark)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line-dark)}
+.step{padding:26px 22px 10px 0;min-width:0}
+.step + .step{padding-left:22px;border-left:1px solid var(--line-dark)}
+.step em{font-style:normal;font-size:12px;letter-spacing:.14em;color:var(--brick)}
+.step b{display:block;font-family:var(--display);font-weight:400;font-size:46px;line-height:1;margin:18px 0 10px;font-variant-numeric:tabular-nums}
+.step h4{margin:0 0 6px;font-size:17px;font-weight:600}
+.step p{margin:0;color:var(--muted-dark);font-size:15px}
+
+/* footer */
+footer{background:var(--cream);position:relative;z-index:6;padding-block:12vh 40px;overflow:hidden}
+.foot-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:32px;padding-bottom:50px;border-bottom:1px solid var(--line)}
+.foot-grid > *{min-width:0}
+.foot-grid h5{font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px;font-weight:500;color:var(--muted)}
+.foot-grid p{margin:0}
+.foot-grid .lead{font-family:var(--display);font-size:clamp(28px,3vw,40px);line-height:1.05}
+.wordmark{font-family:var(--display);font-size:clamp(110px,30vw,460px);line-height:.78;letter-spacing:-.02em;margin-top:40px;white-space:nowrap}
+.fine{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:22px}
+
+/* ---------- small screens ---------- */
+@media (max-width:760px){
+  .band{align-items:flex-start;padding-top:92px;min-height:105vh;min-height:105svh}
+  #hero{padding-top:88px}
+  .copy{max-width:100%}
+  .copy p{font-size:15.5px;margin-bottom:20px}
+  h1{font-size:clamp(40px,13.5vw,72px)}
+  h2{font-size:clamp(36px,11.5vw,64px);margin:10px 0 12px}
+  .splash{width:70vw;right:-18vw;bottom:-2%;opacity:.9}
+  .pill.big{padding:12px 20px;font-size:14px}
+  .nav .wrap{gap:14px}
+  .receipt .total b{font-size:32px}
+  .wordmark{font-size:34vw}
+  .facts{display:none}
+  .ring{left:50%;top:calc(100vh - var(--dw)*.52 - 3vh);top:calc(100svh - var(--dw)*.52 - 3svh)}
+  .scroll-cue{display:none}
+  .blob{right:-30vw;top:auto;bottom:-4%;width:120vw}
+  #bright .stamp{display:none}
+  #pour::before{height:12%}
+  #pour .drip-edge{top:12%}
+  #pour{padding-top:calc(12svh + 40px)}
+  #crunch{align-items:flex-end;padding-top:0}
+  #crunch .rule::before,#crunch .rule::after{width:10vw}
+  .split{grid-template-columns:1fr}
+  .cards{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr 1fr}
+  .step:nth-child(3){padding-left:0;border-left:0}
+  .step{border-bottom:1px solid var(--line-dark)}
+  .foot-grid{grid-template-columns:1fr 1fr}
+  .foot-grid > :first-child{grid-column:1/-1}
+}
+@media (max-width:380px){
+  .copy p{font-size:14.5px}
+  .eyebrow{font-size:11px}
+  .nav .right{gap:10px}
+  .pill{padding:8px 14px}
+  .steps{grid-template-columns:1fr}
+  .step{padding-left:0!important;border-left:0!important}
+}
+@media (max-width:760px) and (max-height:700px){
+  :root{--dw:min(84vw,40vh);--dw:min(84vw,40svh)}
+  h1{font-size:clamp(36px,11vw,56px)}
+  h2{font-size:clamp(34px,10vw,56px)}
+  .band{padding-top:80px}
+  #hero{padding-top:80px}
+  .copy p{font-size:14px;margin-bottom:14px}
+}
+@media (max-width:760px) and (max-height:600px){
+  #hero .copy p:not(.tag){display:none}
+}
+@media (max-height:520px) and (min-width:761px){
+  :root{--dw:min(40vw,78vh)}
+  h1{font-size:clamp(40px,6vw,80px)}
+  h2{font-size:clamp(36px,5.5vw,72px)}
+  .copy p{font-size:15px;margin-bottom:16px}
+  .facts{display:none}
+}
+@media (min-width:761px) and (max-width:1050px){
+  .cards{grid-template-columns:repeat(3,1fr);gap:14px}
+  .steps{grid-template-columns:1fr 1fr}
+  .step:nth-child(3){padding-left:0;border-left:0}
+}
+@media (prefers-reduced-motion:reduce){
+  .ring .spin,.scroll-cue i::after{animation:none}
+  .card,.card .pic img{transition:none}
+}
+</style>
+<style>body{margin:0}img{max-width:100%}</style>
+</head>
+<body>
+
+
+
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="#hero">GRID</a>
+    <nav class="links" aria-label="Main">
+      <a href="#menu">Menu</a><a href="#craft">Craft</a><a href="#menu">Flavors</a><a href="#indulge">Story</a>
+    </nav>
+    <div class="right">
+      <a class="login" href="#indulge">Log in</a>
+      <a class="pill" href="#indulge">Sign in</a>
+      <button class="iconbtn" aria-label="Search the menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- the dessert that builds itself -->
+<div class="d-exit" aria-hidden="true">
+  <div class="d-move">
+    <div class="d-float">
+      <div id="dessert">
+        <img class="ly" id="L-waffle" src="img/waffle.webp" style="left:5.0%;top:30.7%;width:90.0%" alt="">
+        <img class="ly berry" src="img/b0.webp" style="left:14.0%;top:41.7%;width:15.0%" alt="">
+        <img class="ly berry" src="img/b1.webp" style="left:73.0%;top:42.3%;width:14.0%" alt="">
+        <img class="ly" id="L-scoop" src="img/scoop.webp" style="left:25.8%;top:15.6%;width:44.0%" alt="">
+        <div class="stream-clip" style="left:41.8%;width:12%;top:-170%;height:188.1%"><canvas id="L-stream" width="130" height="1400"></canvas></div>
+        <img class="ly" id="L-cap" src="img/cap.webp" style="left:32.4%;top:9.7%;width:32.5%" alt="">
+        <img class="ly berry" src="img/b2.webp" style="left:22.0%;top:59.4%;width:16.0%" alt="">
+        <img class="ly berry" src="img/b3.webp" style="left:61.5%;top:60.8%;width:15.0%" alt="">
+        <img class="ly nut" src="img/n0.webp" style="left:37.5%;top:16.4%;width:11.0%" alt="">
+        <img class="ly nut" src="img/n1.webp" style="left:50.1%;top:19.6%;width:10.2%" alt="">
+        <img class="ly nut" src="img/n2.webp" style="left:19.5%;top:55.4%;width:12.0%" alt="">
+        <img class="ly nut" src="img/n3.webp" style="left:67.0%;top:57.6%;width:13.0%" alt="">
+      </div>
+    </div>
+  </div>
+</div>
+
+<aside class="rail" aria-label="Dessert layers">
+  <ul>
+    <li data-i="0" class="on cur"><span class="lbl">Waffle</span><span class="dot"></span></li>
+    <li data-i="1"><span class="lbl">Vanilla</span><span class="dot"></span></li>
+    <li data-i="2"><span class="lbl">Strawberry</span><span class="dot"></span></li>
+    <li data-i="3"><span class="lbl">Chocolate</span><span class="dot"></span></li>
+    <li data-i="4"><span class="lbl">Hazelnut</span><span class="dot"></span></li>
+  </ul>
+  <div class="count"><span id="layerNum">1</span> / 5</div>
+</aside>
+
+<main>
+  <div id="journey">
+    <section id="hero" class="band cream">
+      <div class="ring">
+        <svg viewBox="0 0 200 200">
+          <defs><path id="circ" d="M100 100 m-86 0 a86 86 0 1 1 172 0 a86 86 0 1 1 -172 0"/></defs>
+          <path d="M22 128 A84 84 0 0 0 178 128" fill="none" stroke="var(--ink)" stroke-width=".5" opacity=".55"/>
+          <g class="spin">
+            <text font-family="DM Sans, sans-serif" font-size="5.6" letter-spacing="2.6" opacity=".8" fill="var(--ink)">
+              <textPath href="#circ">BAKED TO ORDER • FOUR MINUTES IN CAST IRON • BAKED TO ORDER • FOUR MINUTES IN CAST IRON •</textPath>
+            </text>
+          </g>
+        </svg>
+      </div>
+      <div class="wrap">
+        <div class="copy reveal">
+          <p class="tag">Cocoa waffles, Lahore</p>
+          <h1><span class="ln"><span>Built on</span></span><span class="ln"><span>the grid.</span></span></h1>
+          <p>Cocoa waffle dough, rested for a day and pressed in cast iron. Keep scrolling and we'll finish the dessert for you, one layer at a time.</p>
+          <div class="actions">
+            <a class="pill big" href="#indulge">Order now</a>
+            <a class="pill big ghost" href="#menu">See the menu</a>
+          </div>
+        </div>
+      </div>
+      <div class="scroll-cue">Scroll<i></i></div>
+    </section>
+
+    <section id="cold" class="band night">
+      <div class="wrap">
+        <div class="copy reveal">
+          <span class="eyebrow">Layer 02 · Vanilla bean</span>
+          <h2><span class="ln"><span>Cold on</span></span><span class="ln"><span>gold.</span></span></h2>
+          <p>A scoop of slow-churned vanilla lands on a waffle that left the iron seconds ago. It starts melting into the pockets almost at once, and that is exactly the idea.</p>
+          <a class="pill light" href="#indulge">Add a scoop</a>
+          <div class="facts">
+            <div><b>−14°C</b><span>Scoop</span></div>
+            <div><b>190°C</b><span>Iron</span></div>
+            <div><b>18 g</b><span>Pearl sugar</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="bright" class="band cream">
+      <svg class="blob" viewBox="0 0 600 600" aria-hidden="true">
+        <path fill="var(--brick)" d="M402 34c78 30 156 104 170 196 14 92-30 176-86 248-56 70-140 112-226 92-86-20-150-90-198-170C14 320-4 220 56 150 116 82 226 36 300 24c36-6 70-2 102 10Z"/>
+        <path fill="var(--cream)" d="M300 150c40 0 54 60 44 110s-6 120 30 160c-60 10-120-20-140-80s0-120 22-160c12-20 26-30 44-30Z" opacity=".9"/>
+      </svg>
+      <div class="stamp" aria-hidden="true">03</div>
+      <div class="wrap">
+        <div class="copy reveal">
+          <span class="eyebrow">Layer 03 · Strawberries</span>
+          <h2><span class="ln"><span>Bright by</span></span><span class="ln"><span>nature.</span></span></h2>
+          <p>Halved strawberries from Swat, cut when you order and not a minute before. They bring the sharpness that keeps a sweet plate from tasting flat.</p>
+          <a class="pill" href="#indulge">Add berries</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="pour" class="band cream">
+      <svg class="drip-edge" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true">
+        <path fill="var(--cocoa)" d="M0 0h1200v8c-30 0-34 22-52 22s-20-22-48-22-30 30-54 30-24-30-54-30H850c-26 0-30 18-48 18s-22-18-46-18H520c-22 0-26 28-48 28s-24-28-50-28H260c-26 0-28 14-46 14s-22-14-46-14H0Z"/>
+      </svg>
+      <img class="splash" src="img/splash.webp" alt="" aria-hidden="true">
+      <div class="wrap">
+        <div class="copy reveal">
+          <span class="eyebrow">Layer 04 · Dark chocolate</span>
+          <h2><span class="ln"><span>Pour it</span></span><span class="ln"><span>slow.</span></span></h2>
+          <p>54% dark chocolate, loosened with a little cream and poured warm. It hits the cold scoop and sets with a gloss, then runs down into the grid.</p>
+          <a class="pill" href="#indulge">Add the pour</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="crunch" class="band night">
+      <div class="wrap">
+        <div class="centre reveal">
+          <span class="eyebrow">Layer 05 · Roasted hazelnuts</span>
+          <div class="rule"><h2><span class="ln"><span>Crunch on top</span></span></h2></div>
+          <p>Hazelnuts roasted in small batches and cracked by hand. The last layer, and the one you hear.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section id="indulge">
+    <div class="wrap split">
+      <div class="reveal">
+        <span class="eyebrow">The full stack</span>
+        <h2><span class="ln"><span>Made to</span></span><span class="ln"><span>indulge.</span></span></h2>
+      </div>
+      <div class="receipt">
+        <h3>What you just built</h3>
+        <p>Every layer you scrolled past, in the order we put it on the plate.</p>
+        <ol>
+          <li><em>01</em><span>Cocoa waffle, warm syrup</span><b>Rs 650</b></li>
+          <li><em>02</em><span>Vanilla bean scoop</span><b>Rs 250</b></li>
+          <li><em>03</em><span>Halved strawberries</span><b>Rs 180</b></li>
+          <li><em>04</em><span>Dark chocolate pour</span><b>Rs 150</b></li>
+          <li><em>05</em><span>Roasted hazelnuts</span><b>Rs 120</b></li>
+        </ol>
+        <div class="total"><span>Total</span><b>Rs 1,350</b></div>
+        <a class="pill big" href="#menu">Order the full stack</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="track">
+      <span>Waffles <i>•</i> Scoops <i>•</i> Pours <i>•</i> Crunch <i>•</i></span>
+      <span>Waffles <i>•</i> Scoops <i>•</i> Pours <i>•</i> Crunch <i>•</i></span>
+      <span>Waffles <i>•</i> Scoops <i>•</i> Pours <i>•</i> Crunch <i>•</i></span>
+      <span>Waffles <i>•</i> Scoops <i>•</i> Pours <i>•</i> Crunch <i>•</i></span>
+    </div>
+  </div>
+
+  <section id="menu">
+    <div class="wrap">
+      <div class="head">
+        <div class="reveal">
+          <span class="eyebrow">Flavors</span>
+          <h2><span class="ln"><span>House plates</span></span></h2>
+        </div>
+        <p>Three combinations we keep coming back to. All of them start with the same waffle.</p>
+      </div>
+      <div class="cards">
+        <article class="card">
+          <div class="pic"><img src="img/card0.webp" alt="Waffle with salted butter and pearl sugar" loading="lazy"></div>
+          <h3>The Classic <small>Rs 650</small></h3>
+          <p>Pearl sugar, salted butter, nothing else. Best eaten in the first five minutes.</p>
+        </article>
+        <article class="card">
+          <div class="pic"><img src="img/card1.webp" alt="Waffle with salted caramel scoop and caramel drizzle" loading="lazy"></div>
+          <h3>Salted Caramel <small>Rs 1,050</small></h3>
+          <p>Burnt-sugar caramel scoop, sea salt flakes and a ribbon of warm caramel.</p>
+        </article>
+        <article class="card">
+          <div class="pic"><img src="img/card2.webp" alt="Waffle with pistachio scoop and rose petals" loading="lazy"></div>
+          <h3>Pistachio Rose <small>Rs 1,150</small></h3>
+          <p>Pistachio gelato, crushed pistachio and dried rose petals from Taxila.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="craft">
+    <div class="wrap">
+      <div class="head">
+        <div class="reveal">
+          <span class="eyebrow">Craft</span>
+          <h2><span class="ln"><span>How a waffle</span></span><span class="ln"><span>gets made</span></span></h2>
+        </div>
+        <p>The same four steps for every plate, from the night before to the moment it reaches you.</p>
+      </div>
+      <div class="steps">
+        <div class="step"><em>STEP 01</em><b>24 h</b><h4>Rest the dough</h4><p>Brioche-style dough proves slowly overnight in the cold room.</p></div>
+        <div class="step"><em>STEP 02</em><b>18%</b><h4>Fold in pearl sugar</h4><p>Belgian nib sugar goes in by weight, so every pocket caramelises.</p></div>
+        <div class="step"><em>STEP 03</em><b>4 min</b><h4>Press in cast iron</h4><p>190°C on the iron until the edges turn deep amber.</p></div>
+        <div class="step"><em>STEP 04</em><b>5</b><h4>Build to order</h4><p>Up to five layers, stacked in the same order you just scrolled.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <p class="lead">Come hungry.<br>We'll do the rest.</p>
+      <div><h5>Visit</h5><p>MM Alam Road<br>Gulberg III, Lahore</p></div>
+      <div><h5>Hours</h5><p>Daily<br>2 pm – 1 am</p></div>
+      <div><h5>Order</h5><p>Walk in, pick up<br>or delivery</p></div>
+    </div>
+    <div class="wordmark" aria-hidden="true">GRID.</div>
+    <div class="fine"><span>© 2026 GRID Waffle House</span><span>Photos: Freepik · Chocolate pour: Vecteezy</span></div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+(function(){
+  if(!window.gsap || !window.ScrollTrigger){ return; }
+  gsap.registerPlugin(ScrollTrigger);
+  ScrollTrigger.config({ ignoreMobileResize:true });
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // buttery smooth scrolling
+  let lenis = null;
+  if(window.Lenis && !reduce){
+    lenis = new Lenis({ duration:1.25, easing:t=>Math.min(1,1.001-Math.pow(2,-10*t)), smoothWheel:true, wheelMultiplier:.9, touchMultiplier:1.4 });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(t=>lenis.raf(t*1000));
+    gsap.ticker.lagSmoothing(0);
+  }
+  document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{
+    const t=document.querySelector(a.getAttribute('href')); if(!t) return;
+    e.preventDefault(); lenis ? lenis.scrollTo(t,{offset:-64,duration:1.6}) : t.scrollIntoView({behavior:'smooth'});
+  }));
+
+  const mover = document.querySelector('.d-move');
+  const floater = document.querySelector('.d-float');
+  const exitWrap = document.querySelector('.d-exit');
+  const journey = document.getElementById('journey');
+  const ids = ['cold','bright','pour','crunch'];
+  const railItems = [...document.querySelectorAll('.rail li')];
+  const layerNum = document.getElementById('layerNum');
+
+  // where the dessert sits for each band (fraction of viewport + scale)
+  const DESK = { hero:[.70,.55,1], cold:[.69,.53,1.03], bright:[.67,.54,1.05], pour:[.67,.57,1.05], crunch:[.5,.44,1.08] };
+  const MOB  = { hero:[.5,.73,.96], cold:[.5,.72,.96], bright:[.5,.72,.98], pour:[.5,.73,.98], crunch:[.5,.45,1.02] };
+  const place = key => {
+    const p = (innerWidth <= 760 ? MOB : DESK)[key];
+    const W = mover.offsetWidth;
+    if(innerWidth <= 760 && key !== 'crunch') return { x: innerWidth/2 - W/2, y: innerHeight - W*1.02 - innerHeight*.03, scale: p[2] };
+    return { x: innerWidth*p[0] - W/2, y: innerHeight*p[1] - W/2, scale: p[2] };
+  };
+
+  // chocolate pour: real video frames drawn onto a canvas
+  const cv = document.getElementById('L-stream'), cx = cv.getContext('2d');
+  const FALL = Array.from({length:27},(_,i)=>{ const im=new Image(); im.src='img/pour/f'+String(i).padStart(2,'0')+'.webp'; return im; });
+  const LOOP = Array.from({length:12},(_,i)=>{ const im=new Image(); im.src='img/pour/l'+String(i).padStart(2,'0')+'.webp'; return im; });
+  const pour = { p:0 };
+  let loopOn = false, loopI = 0, loopT = 0;
+  function drawFrame(img, headY){
+    cx.clearRect(0,0,130,1400);
+    if(!img.complete || !img.naturalWidth) return;
+    const h = 500, top = headY - h;
+    if(top > 0) cx.drawImage(img, 0, 0, img.naturalWidth, 6, 0, 0, 130, top + 2);
+    cx.drawImage(img, 0, top, 130, h);
+  }
+  function drawPour(){
+    if(pour.p <= .001){ loopOn = false; cx.clearRect(0,0,130,1400); return; }
+    if(pour.p >= .999){ loopOn = true; drawFrame(LOOP[loopI], 1400); return; }
+    loopOn = false;
+    const i = Math.min(FALL.length-1, Math.floor(pour.p * FALL.length));
+    drawFrame(FALL[i], 500 + pour.p * 900);
+  }
+  gsap.ticker.add(t=>{ if(loopOn && t - loopT > 1/24){ loopT = t; loopI = (loopI+1) % LOOP.length; drawFrame(LOOP[loopI], 1400); } });
+  FALL[0].onload = drawPour;
+
+  let stageMarks = [];
+  function setStage(prog){
+    let s = 0; stageMarks.forEach((m,i)=>{ if(prog >= m) s = i+1; });
+    railItems.forEach((li,i)=>{ li.classList.toggle('on', i<=s); li.classList.toggle('cur', i===s); });
+    layerNum.textContent = s+1;
+  }
+
+  let tl;
+  function build(){
+    if(tl){ tl.scrollTrigger && tl.scrollTrigger.kill(); tl.kill(); }
+    const vh = innerHeight;
+    const total = Math.max(1, journey.offsetHeight - vh);
+    const win = el => {
+      const top = el.offsetTop;
+      return [Math.max(0,(top - vh*.95)/total), Math.min(1,(top - vh*.08)/total)];
+    };
+    const W = ids.map(id => win(document.getElementById(id)));
+    stageMarks = W.map(([a,b]) => a + (b-a)*.45);
+
+    const DW = mover.offsetWidth;
+    gsap.set(mover, place('hero'));
+    tl = gsap.timeline({
+      defaults:{ ease:'none' },
+      scrollTrigger:{ trigger:journey, start:'top top', end:'bottom bottom', scrub:1.1, onUpdate:s=>setStage(s.progress) }
+    });
+    tl.set({}, {}, 1);
+
+    // travel between bands
+    ['cold','bright','pour','crunch'].forEach((k,i)=>{
+      const [a,b] = W[i];
+      tl.to(mover, { ...place(k), duration:b-a, ease:'power2.inOut' }, a);
+    });
+    // a slow turn while the whole thing travels
+    tl.fromTo(mover, { rotation:-4 }, { rotation:4, duration:1 }, 0);
+
+    // 02 scoop drops in
+    let [a,b] = W[0], L = b-a;
+    tl.fromTo('#L-scoop', { y:-DW*1.5, opacity:0 }, { y:0, opacity:1, duration:L*.85, ease:'bounce.out' }, a);
+    tl.fromTo('#L-scoop', { scaleY:1, scaleX:1 }, { keyframes:[{scaleY:.88, scaleX:1.06, duration:L*.06},{scaleY:1, scaleX:1, duration:L*.09}], transformOrigin:'50% 100%' }, a + L*.78);
+
+    // 03 strawberries fly in from the sides
+    [a,b] = W[1]; L = b-a;
+    const berries = gsap.utils.toArray('.berry');
+    berries.forEach((el,i)=>{
+      const fromX = (i%2 ? 1 : -1) * DW * (1.05 + i*.08);
+      tl.fromTo(el, { x:fromX, y:-DW*(.44 + i*.08), rotation:(i%2?1:-1)*220, opacity:0 },
+        { x:0, y:0, rotation:0, opacity:1, duration:L*.7, ease:'back.out(1.6)' }, a + i*L*.08);
+    });
+
+    // 04 chocolate stream, cap and drizzle
+    [a,b] = W[2]; L = b-a;
+    const stream = document.getElementById('L-stream');
+    tl.set(stream, { yPercent:0 }, a);
+    tl.fromTo(pour, { p:0 }, { p:1, duration:L*.42, ease:'power1.in', onUpdate:drawPour }, a);
+    tl.fromTo('#L-cap', { clipPath:'inset(0% 0% 100% 0%)' }, { clipPath:'inset(0% 0% 0% 0%)', duration:L*.4, ease:'power1.out' }, a + L*.36);
+    tl.to(stream, { yPercent:100, duration:L*.22, ease:'power1.in' }, a + L*.8);
+
+    // 05 hazelnuts rain down
+    [a,b] = W[3]; L = b-a;
+    gsap.utils.toArray('.nut').forEach((el,i)=>{
+      tl.fromTo(el, { y:-DW*(1.2 + i*.08), rotation:(i%2?1:-1)*300, opacity:0 },
+        { y:0, rotation:0, opacity:1, duration:L*.55, ease:'bounce.out' }, a + i*L*.05);
+    });
+
+    setStage(tl.scrollTrigger.progress);
+    drawPour();
+  }
+
+  // dessert leaves with the last band, locked to the page
+  gsap.to(exitWrap, { y:()=>-innerHeight, ease:'none',
+    scrollTrigger:{ trigger:'#crunch', start:'bottom bottom', end:'bottom top', scrub:true, invalidateOnRefresh:true } });
+
+  // intro + idle float
+  gsap.from(floater, { scale:.55, rotation:-30, opacity:0, duration:1.6, ease:'expo.out', delay:.15 });
+  if(!reduce) gsap.to(floater, { y:-14, duration:2.8, repeat:-1, yoyo:true, ease:'sine.inOut' });
+
+  // headline line reveals
+  gsap.utils.toArray('.reveal').forEach((el,i)=>{
+    const lines = el.querySelectorAll('.ln > span');
+    const rest = el.querySelectorAll(':scope > p, :scope > .eyebrow, :scope > .actions, :scope > .pill, :scope > .facts, :scope > .tag');
+    const inHero = el.closest('#hero');
+    const tw = gsap.timeline(inHero ? { delay:.2 } : { scrollTrigger:{ trigger:el, start:'top 82%', toggleActions:'play none none reverse' } });
+    tw.from(lines, { yPercent:110, duration:1.1, ease:'expo.out', stagger:.09 })
+      .from(rest, { y:24, opacity:0, duration:.8, ease:'power3.out', stagger:.07 }, '-=.8');
+  });
+
+  // terracotta blob drifts
+  gsap.fromTo('.blob', { yPercent:12, rotation:-6 }, { yPercent:-14, rotation:8, ease:'none',
+    scrollTrigger:{ trigger:'#bright', start:'top bottom', end:'bottom top', scrub:true } });
+  gsap.fromTo('.splash', { yPercent:20, rotation:-8 }, { yPercent:-12, rotation:4, ease:'none',
+    scrollTrigger:{ trigger:'#pour', start:'top bottom', end:'bottom top', scrub:true } });
+  gsap.fromTo('#bright .stamp', { yPercent:30 }, { yPercent:-30, ease:'none',
+    scrollTrigger:{ trigger:'#bright', start:'top bottom', end:'bottom top', scrub:true } });
+
+  // rail switches colour over dark bands
+  ['#cold','#crunch','#craft'].forEach(sel=>{
+    ScrollTrigger.create({ trigger:sel, start:'top 50%', end:'bottom 50%', toggleClass:{ targets:document.body, className:'dark-zone' } });
+  });
+
+  // marquee runs with the scroll
+  gsap.fromTo('.marquee .track', { xPercent:0 }, { xPercent:-40, ease:'none',
+    scrollTrigger:{ trigger:'.marquee', start:'top bottom', end:'bottom top', scrub:.6 } });
+
+  // cards rise in
+  gsap.from('.card', { y:80, opacity:0, duration:1, ease:'power3.out', stagger:.12,
+    scrollTrigger:{ trigger:'.cards', start:'top 85%' } });
+  gsap.from('.step', { y:50, opacity:0, duration:.9, ease:'power3.out', stagger:.1,
+    scrollTrigger:{ trigger:'.steps', start:'top 85%' } });
+  gsap.from('.wordmark', { yPercent:40, opacity:0, duration:1.4, ease:'expo.out',
+    scrollTrigger:{ trigger:'.wordmark', start:'top 95%' } });
+
+  build();
+  let rt;
+  let lastW = innerWidth;
+  addEventListener('resize', ()=>{ clearTimeout(rt); rt = setTimeout(()=>{ if(Math.abs(innerWidth-lastW) < 2 && innerWidth <= 760) return; lastW = innerWidth; build(); ScrollTrigger.refresh(); }, 220); });
+  addEventListener('orientationchange', ()=>setTimeout(()=>{ lastW = innerWidth; build(); ScrollTrigger.refresh(); }, 350));
+  document.querySelectorAll('img').forEach(im=>{ if(!im.complete) im.addEventListener('load',()=>ScrollTrigger.refresh(),{once:true}); });
+  addEventListener('load', ()=>{ build(); ScrollTrigger.refresh(); });
+})();
+</script>
+
+</body>
+</html>
